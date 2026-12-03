@@ -9,14 +9,20 @@ const handleDomo = (e, onDomoAdded) => {
 
     const name = e.target.querySelector('#domoName').value;
     const age = e.target.querySelector('#domoAge').value;
+    const superpower = e.target.querySelector('#domoSuperpower').value;
 
-    if(!name || !age) {
+    if(!name || !age || !superpower) {
         helper.handleError('All fields are required');
         return false;
     }
 
-    helper.sendPost(e.target.action, {name, age}, onDomoAdded);
+    helper.sendPost(e.target.action, {name, age, superpower}, onDomoAdded);
     return false;
+}
+
+const handleDelete = (id, onDomoDeleted) => {
+    helper.sendPost('/deleteDomo', { id }, onDomoDeleted);
+    helper.hideError();
 }
 
 const DomoForm = (props) => {
@@ -30,8 +36,13 @@ const DomoForm = (props) => {
         >
             <label htmlFor="name">Name: </label>
             <input id="domoName" type="text" name="name" placeholder="Domo Name" />
+            
             <label htmlFor="age">Age: </label>
             <input id="domoAge" type="number" min="0" name="age" />
+            
+            <label htmlFor="superpower">Superpower: </label>
+            <input id="domoSuperpower" type="text" name="superpower" placeholder="Domo Super Power" />
+            
             <input className="makeDomoSubmit" type="submit" value="Make Domo" />
         </form>
     );
@@ -63,6 +74,10 @@ const DomoList = (props) => {
                 <img src="/assets/img/domoface.jpeg" alt="domo face" className="domoFace" />
                 <h3 className="domoName">Name: {domo.name}</h3>
                 <h3 className="domoAge">Age: {domo.age}</h3>
+                <h3 className="domoSuperpower">Superpower: {domo.superpower}</h3>
+                <button className="domoDelete" 
+                    onClick ={() => handleDelete(domo._id, props.triggerReload)}
+                    >DELETE</button>
             </div>
         );
     });
@@ -83,7 +98,9 @@ const App = () => {
                 <DomoForm triggerReload={() => setReloadDomos(!reloadDomos)} />
             </div>
             <div id="domos">
-                <DomoList domos={[]} reloadDomos={reloadDomos} />
+                <DomoList 
+                domos={[]} reloadDomos={reloadDomos} 
+                triggerReload={() => setReloadDomos(!reloadDomos)}/>
             </div>
         </div>
     );

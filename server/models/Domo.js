@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const _ = require('underscore');
 
 const setName = (name) => _.escape(name).trim();
+const setSuperpower = (superpower) => _.escape(superpower).trim();
 
 const DomoSchema = new mongoose.Schema({
   name: {
@@ -14,6 +15,12 @@ const DomoSchema = new mongoose.Schema({
     type: Number,
     min: 0,
     required: true,
+  },
+  superpower: {
+    type: String,
+    required: true,
+    trim: true,
+    set: setSuperpower,
   },
   owner: {
     type: mongoose.Schema.ObjectId,
@@ -29,6 +36,7 @@ const DomoSchema = new mongoose.Schema({
 DomoSchema.statics.toAPI = (doc) => ({
   name: doc.name,
   age: doc.age,
+  superpower: doc.superpower,
 });
 
 const DomoModel = mongoose.model('Domo', DomoSchema);

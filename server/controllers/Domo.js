@@ -7,20 +7,21 @@ const makerPage = (req, res) => {
 };
 
 const makeDomo = async (req, res) => {
-  if (!req.body.name || !req.body.age) {
-    return res.status(400).json({ error: 'Both name and age are required!' });
+  if (!req.body.name || !req.body.age || !req.body.superpower) {
+    return res.status(400).json({ error: 'A name, age, and superpower are required!' });
   }
 
   const domoData = {
     name: req.body.name,
     age: req.body.age,
+    superpower: req.body.superpower,
     owner: req.session.account._id,
   };
 
   try {
     const newDomo = new Domo(domoData);
     await newDomo.save();
-    return res.status(201).json({ name: newDomo.name, age: newDomo.age });
+    return res.status(201).json({ name: newDomo.name, age: newDomo.age, superpower: newDomo.superpower, });
   } catch (err) {
     console.log(err);
     if (err.code === 11000) {
@@ -33,7 +34,7 @@ const makeDomo = async (req, res) => {
 const getDomos = async (req, res) => {
   try{
     const query = {owner: req.session.account._id};
-    const docs = await Domo.find(query).select('name age').lean().exec();
+    const docs = await Domo.find(query).select('name age superpower').lean().exec();
 
     return res.json({domos: docs});
   } catch (err){
@@ -42,8 +43,22 @@ const getDomos = async (req, res) => {
   }
 };
 
+const deleteDomos = async (req, res) => {
+  try{
+    await Domo.deleteOne({
+      _id: req.body.id, 
+      owner: req.session.account._id});
+    return res.json({ message: 'Domo deleted!' });
+
+  }catch (err){
+    console.log(err);
+    return res.status(500).json({ error: 'Error deleting domo!' });
+  }
+}
+
 module.exports = {
   makerPage,
   makeDomo,
-  getDomos
+  getDomos,
+  deleteDomos,
 };
