@@ -1,26 +1,31 @@
 const mongoose = require('mongoose');
 const _ = require('underscore');
 
-const setName = (name) => _.escape(name).trim();
-const setSuperpower = (superpower) => _.escape(superpower).trim();
+const setTitle = (title) => _.escape(title).trim();
+const setDesc = (desc) => _.escape(desc).trim();
+
 
 const ItemSchema = new mongoose.Schema({
-  name: {
+  title: {
     type: String,
     required: true,
     trim: true,
-    set: setName,
+    set: setTitle,
   },
-  age: {
+  rating: {
     type: Number,
     min: 0,
     required: true,
   },
-  superpower: {
+  desc: {
     type: String,
     required: true,
     trim: true,
-    set: setSuperpower,
+    set: setDesc,
+  },
+    isPublic: {
+    type: Boolean,
+    default: true,
   },
   owner: {
     type: mongoose.Schema.ObjectId,
@@ -34,9 +39,11 @@ const ItemSchema = new mongoose.Schema({
 });
 
 ItemSchema.statics.toAPI = (doc) => ({
-  name: doc.name,
-  age: doc.age,
-  superpower: doc.superpower,
+  title: doc.title,
+  rating: doc.rating,
+  desc: doc.desc,
+  owner: doc.owner,
+  isPublic: doc.isPublic,
 });
 
 const ItemModel = mongoose.model('Item', ItemSchema);

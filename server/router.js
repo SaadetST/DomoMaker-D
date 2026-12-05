@@ -5,6 +5,11 @@ const router = (app) => {
   app.get('/getItems', mid.requiresLogin, controllers.Item.getItems);
   app.post('/deleteItem', mid.requiresLogin, controllers.Item.deleteItems);
   
+  app.get('/getPublicItems', mid.requiresLogin, controllers.Item.getIsPublic);
+  app.get('/getAccount', mid.requiresLogin, controllers.Account.getAccount);
+  app.post('/togglePremium', mid.requiresLogin, controllers.Account.togglePremium);
+  app.post('/changePassword', mid.requiresLogin, controllers.Account.changePassword);
+
   app.get('/login', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
   app.post('/login', mid.requiresSecure, mid.requiresLogout, controllers.Account.login);
 
@@ -16,6 +21,8 @@ const router = (app) => {
   app.post('/maker', mid.requiresLogin, controllers.Item.makeItem);
 
   app.get('/', mid.requiresSecure, mid.requiresLogout, controllers.Account.loginPage);
+
+  app.use(controllers.Account.notFound);
 };
 
 module.exports = router;

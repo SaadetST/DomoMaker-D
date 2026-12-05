@@ -11,7 +11,6 @@ const logout = (req, res) => {
     res.redirect('/');
 }
 
-
 const login = (req, res) => {
     const username = `${req.body.username}`;
     const pass = `${req.body.pass}`;
@@ -59,11 +58,65 @@ const signup = async (req, res) => {
     }
 };
 
-//TODO: CHANGE PASSWORD METHOD
+const changePassword = async (req, res) => {
+    const pass = `${req.body.pass}`;
+    const pass2 = `${req.body.pass2}`;
+
+    if (!pass || !pass2) {
+        return res.status(400).json({ error: 'All fields are required!' });
+    }
+
+    if (pass !== pass2) {
+        return res.status(400).json({ error: 'Passwords do not match!' });
+    }
+
+    try {
+        const doc = await Account.findById(req.session.account._id);
+        doc.password = await Account.generateHash(pass);
+        await doc.save();
+
+        return res.json("Password changed!");
+    } catch (err) {
+        console.log(err);
+        return res.status(500).json({ error: 'An error occured!' });
+    }
+}
+
+const getAccount = async (req, res) => {
+    try{
+        const doc = await Account.findById(req.session.account._id).select('username premium').lean().exec();
+
+        return res.json({username: doc.username, premium: doc.premium === true});
+    } catch (err){
+        console.log(err);
+        return res.status(500).json({error: 'Error retrieving account!'});
+    }
+}
+
+const togglePremium = async (req, res) => {
+  try{
+    const doc = await Account.findById(req.session.account._id);
+    doc.premium = !doc.premium;
+    await doc.save();
+
+    return res.json({premium: doc.premium});
+  } catch (err){
+    console.log(err);
+    return res.status(500).json({error: 'Error updating premium status!'});
+  }
+}
+
+const notFound = (req, res) => {
+    return res.status(404).render('notFound');
+};
 
 module.exports = {
     loginPage,
     login,
     logout,
     signup,
+    getAccount,
+    togglePremium,
+    changePassword,
+    notFound,
 };

@@ -218,8 +218,8 @@ h3.emptyItem {
     text-align: center;
     margin-top: 18px;
 }
-
-h3.itemName {
+/*
+h3.itemTitle {
     float:left;
     width: 200px;
     font-weight: bold;
@@ -227,7 +227,7 @@ h3.itemName {
     font-size: 1.5em;
 }
 
-h3.itemAge {
+h3.itemRating {
     float:right;
     text-align: left;
     width: 100px;
@@ -235,7 +235,7 @@ h3.itemAge {
     padding-right: 40px;
     font-size: 1.5em;
 }
-
+*/
 .item:first-child {
     margin-top: 10px;
 }
