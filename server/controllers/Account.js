@@ -59,6 +59,8 @@ const signup = async (req, res) => {
     }
 };
 
+//TODO: CHANGE PASSWORD METHOD
+
 module.exports = {
     loginPage,
     login,

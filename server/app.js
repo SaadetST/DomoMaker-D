@@ -16,7 +16,7 @@ const router = require('./router.js');
 
 const port = process.env.PORT || process.env.NODE_PORT || 3000;
 
-const dbURI = process.env.MONGODB_URI || 'mongodb://localhost/DomoMaker';
+const dbURI = process.env.MONGODB_URI || 'mongodb://localhost/MediaLife';
 mongoose.connect(dbURI).catch((err) => {
     if(err) {
         console.log('Could not connect to database');
@@ -42,7 +42,7 @@ redisClient.connect().then(() => {
     store: new RedisStore({
         client: redisClient,
     }),
-    secret: 'Domo Arigato',
+    secret: 'Secret Media',
     resave: false,
     saveUninitialized: false,
   }));
@@ -55,7 +55,7 @@ redisClient.connect().then(() => {
     app.use(express.json());
     app.use(session({
       key: 'sessionid',
-      secret: 'Domo Arigato',
+      secret: 'Stack Lite Secret',
       resave: false,
       saveUninitialized: false,
     }));

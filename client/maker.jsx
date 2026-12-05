@@ -3,104 +3,104 @@ const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
 
-const handleDomo = (e, onDomoAdded) => {
+const handleItem = (e, onItemAdded) => {
     e.preventDefault();
     helper.hideError();
 
-    const name = e.target.querySelector('#domoName').value;
-    const age = e.target.querySelector('#domoAge').value;
-    const superpower = e.target.querySelector('#domoSuperpower').value;
+    const name = e.target.querySelector('#itemName').value;
+    const age = e.target.querySelector('#itemAge').value;
+    const superpower = e.target.querySelector('#itemSuperpower').value;
 
     if(!name || !age || !superpower) {
         helper.handleError('All fields are required');
         return false;
     }
 
-    helper.sendPost(e.target.action, {name, age, superpower}, onDomoAdded);
+    helper.sendPost(e.target.action, {name, age, superpower}, onItemAdded);
     return false;
 }
 
-const handleDelete = (id, onDomoDeleted) => {
-    helper.sendPost('/deleteDomo', { id }, onDomoDeleted);
+const handleDelete = (id, onItemDeleted) => {
+    helper.sendPost('/deleteItem', { id }, onItemDeleted);
     helper.hideError();
 }
 
-const DomoForm = (props) => {
+const ItemForm = (props) => {
     return(
-        <form id="domoForm"
-            onSubmit={(e) => handleDomo(e, props.triggerReload)}
-            name="domoForm"
+        <form id="itemForm"
+            onSubmit={(e) => handleItem(e, props.triggerReload)}
+            name="itemForm"
             action="/maker"
             method="POST"
-            className="domoForm"
+            className="itemForm"
         >
             <label htmlFor="name">Name: </label>
-            <input id="domoName" type="text" name="name" placeholder="Domo Name" />
+            <input id="itemName" type="text" name="name" placeholder="Item Name" />
             
             <label htmlFor="age">Age: </label>
-            <input id="domoAge" type="number" min="0" name="age" />
+            <input id="itemAge" type="number" min="0" name="age" />
             
             <label htmlFor="superpower">Superpower: </label>
-            <input id="domoSuperpower" type="text" name="superpower" placeholder="Domo Super Power" />
+            <input id="itemSuperpower" type="text" name="superpower" placeholder="Item Super Power" />
             
-            <input className="makeDomoSubmit" type="submit" value="Make Domo" />
+            <input className="makeItemSubmit" type="submit" value="Make Item" />
         </form>
     );
 };
 
-const DomoList = (props) => {
-    const [domos, setDomos] = useState(props.domos);
+const ItemList = (props) => {
+    const [items, setItems] = useState(props.items);
 
     useEffect(() => {
-        const loadDomosFromServer = async () => {
-            const response = await fetch('/getDomos');
+        const loadItemsFromServer = async () => {
+            const response = await fetch('/getItems');
             const data = await response.json();
-            setDomos(data.domos);
+            setItems(data.items);
         };
-        loadDomosFromServer();
-    }, [props.reloadDomos]);
+        loadItemsFromServer();
+    }, [props.reloadItems]);
 
-    if(domos.length === 0) {
+    if(items.length === 0) {
         return (
-            <div className="domoList">
-                <h3 className="emptyDomo">No Domos Yet!</h3>
+            <div className="itemList">
+                <h3 className="emptyItem">No Items Yet!</h3>
             </div>
         );
     }
 
-    const domoNodes = domos.map(domo => {
+    const itemNodes = items.map(item => {
         return (
-            <div key={domo.id} className="domo">
-                <img src="/assets/img/domoface.jpeg" alt="domo face" className="domoFace" />
-                <h3 className="domoName">Name: {domo.name}</h3>
-                <h3 className="domoAge">Age: {domo.age}</h3>
-                <h3 className="domoSuperpower">Superpower: {domo.superpower}</h3>
-                <button className="domoDelete" 
-                    onClick ={() => handleDelete(domo._id, props.triggerReload)}
+            <div key={item.id} className="item">
+                <img src="/assets/img/media.png" alt="item face" className="itemFace" />
+                <h3 className="itemName">Name: {item.name}</h3>
+                <h3 className="itemAge">Age: {item.age}</h3>
+                <h3 className="itemSuperpower">Superpower: {item.superpower}</h3>
+                <button className="itemDelete" 
+                    onClick ={() => handleDelete(item._id, props.triggerReload)}
                     >DELETE</button>
             </div>
         );
     });
 
     return (
-        <div className="domoList">
-            {domoNodes}
+        <div className="itemList">
+            {itemNodes}
         </div>
     );
 };
 
 const App = () => {
-    const [reloadDomos, setReloadDomos] = useState(false);
+    const [reloadItems, setReloadItems] = useState(false);
 
     return (
         <div>
-            <div id="makeDomo">
-                <DomoForm triggerReload={() => setReloadDomos(!reloadDomos)} />
+            <div id="makeItem">
+                <ItemForm triggerReload={() => setReloadItems(!reloadItems)} />
             </div>
-            <div id="domos">
-                <DomoList 
-                domos={[]} reloadDomos={reloadDomos} 
-                triggerReload={() => setReloadDomos(!reloadDomos)}/>
+            <div id="items">
+                <ItemList 
+                items={[]} reloadItems={reloadItems} 
+                triggerReload={() => setReloadItems(!reloadItems)}/>
             </div>
         </div>
     );

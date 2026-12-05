@@ -17,7 +17,7 @@ html, body {
 nav {
     width: 100%;
     height: 50px;
-    background-color: #55acee;
+    background-color: #7c5cf0;
 }
 
 nav:nth-child(1) {
@@ -38,62 +38,62 @@ nav:nth-child(1) {
     text-decoration: none;
     padding: 5px;
     border-radius: 4px;
-    background-color: #55acee;
+    background-color: #7c5cf0;
     transition: background-color 0.4s ease;
 }
 
 .navlink a:hover {
     transition: background-color 0.8s ease;
-    background-color: #66bdff;
+    background-color: #9a82f5;
 }
 
-.domoForm {
+.itemForm {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 16px;
 
-    border: 2px solid #338acc;
+    border: 2px solid #4b34b8;
     height: 35px;
     width: fit-content;
     margin-top:0px;
     padding-top:10px;
-    background-color: #55acee;
+    background-color: #a289ff;
     border-bottom-right-radius: 4px;
     border-top-right-radius: 4px;
 }
 
-.domoForm label {
+.itemForm label {
     margin-left: 0;
     font-size: 1.2em;
     float: left;
     color: white;
 }
 
-.domoForm input[type=text]{
+.itemForm input[type=text]{
     float:left;
     width: 180px;
     margin: 0;
     position: static;
 }
 
-.makeDomoSubmit {
+.makeItemSubmit {
     transition: background-color 0.4s ease;
     display: inline;
     width: 90px;
-    background-color: #55acee;
+    background-color: #7c5cf0;
     border-radius: 2px;
     color: white;
     text-decoration: none;
 }
 
-.makeDomoSubmit:link, .makeDomoSubmit:visited, .makeDomoSubmit:hover, .makeDomoSubmit:active {
+.makeItemSubmit:link, .makeItemSubmit:visited, .makeItemSubmit:hover, .makeItemSubmit:active {
     color: white;
 }
 
-.makeDomoSubmit:hover {
+.makeItemSubmit:hover {
     transition: background-color 0.4s ease;
-    background-color: #338acc;
+    background-color: #4b34b8;
 }
 
 .mainForm {
@@ -124,9 +124,9 @@ nav:nth-child(1) {
     margin-top: 14px;
     font-size: 1.2em;
     width: 100px;
-    background-color: #55acee;
+    background-color: #7c5cf0;
     border-radius: 2px;
-    border-color: #66acee;
+    border-color: #8f78f2;
     padding: 3px 0px;
     color: white;
     text-decoration: none;
@@ -138,7 +138,7 @@ nav:nth-child(1) {
 
 .formSubmit:hover {
     transition: background-color 0.4s ease;
-    background-color: #338acc;
+    background-color: #4b34b8;
 }
 
 #user, #pass, #pass2 {
@@ -150,84 +150,58 @@ nav:nth-child(1) {
 
 #user:focus, #pass:focus, #pass2:focus {
     outline: none;
-    box-shadow: 0px 0px 1px 1px #55acee;
+    box-shadow: 0px 0px 1px 1px #7c5cf0;
 }
 
 .hidden {
     display: none;
 }
 
-#domoMessage {
-    top: 250px;
-    width: 250px;
-    height: 650px;
-    position: absolute;
-    z-index: 200;
-    right: 0px;
+#errorBox {
+    position: fixed;
+    top: 330px;
+    left: 50%;
+    transform: translateX(-57%);
     overflow: hidden;
-}
-
-#domoMessage h3 {
-    width: 200px;
-    position: absolute;
-    top: 0px;
-    left: 20px;
-}
-
-#speech {
-    height: 120px;
-    width: 250px;
-    z-index:300;
 }
 
 #errorMessage {
     font-size: 1.2em;
     font-weight: bold;
     color: red;
-    font-style: italic;
+    font-style: bold;
 }
 
-#domo {
-    z-index: 225;
-    margin-top: -20px;
-    margin-left: 135px;
-    height: 450px;
-    width: 300px;
-    -ms-transform: rotate(330deg);
-    -webkit-transform: rotate(330deg); 
-    transform: rotate(330deg);
-}
-
-#domos {
+#items {
     width: 40%;
     min-width: 400px;
-    border: 2px solid #55acee;
+    border: 2px solid #7c5cf0;
     border-radius: 4px;
     margin: 0 auto;
     margin-top: 100px;
 }
 
-.domo {
+.item {
     width: 95%;
     margin: 0 auto;
     margin-top: 2px;
     margin-bottom: 2px;
-    border: 2px solid #55acee;
+    border: 2px solid #7c5cf0;
     border-radius: 4px;
-    background-color: #55acee;
+    background-color: #a289ff;
     padding: 10px;
     min-height:60px;
     overflow: hidden;
 }
 
-.domo:hover {
+.item:hover {
     transition: border-color 0.2s ease-out;
-    border-color: rgba(255,255,255, 0.8);
+    border-color: #0008ff;
     transition: background-color 2.6s ease-out;
-    background-color: #66bfff;
+    background-color: #9a82f5;
 }
 
-img.domoFace {
+img.itemFace {
     margin-left: 25px;
     margin-right: 10px;
     height: 50px;
@@ -237,7 +211,7 @@ img.domoFace {
     float:left;
 }
 
-h3.emptyDomo {
+h3.emptyItem {
     width: 400px;
     font-size: 1.5em;
     margin: 0 auto;
@@ -245,7 +219,7 @@ h3.emptyDomo {
     margin-top: 18px;
 }
 
-h3.domoName {
+h3.itemName {
     float:left;
     width: 200px;
     font-weight: bold;
@@ -253,7 +227,7 @@ h3.domoName {
     font-size: 1.5em;
 }
 
-h3.domoAge {
+h3.itemAge {
     float:right;
     text-align: left;
     width: 100px;
@@ -262,10 +236,10 @@ h3.domoAge {
     font-size: 1.5em;
 }
 
-.domo:first-child {
+.item:first-child {
     margin-top: 10px;
 }
 
-.domo:last-child {
+.item:last-child {
     margin-bottom:10px;
 }
