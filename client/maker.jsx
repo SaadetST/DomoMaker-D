@@ -8,16 +8,28 @@ const handleItem = (e, onItemAdded) => {
     helper.hideError();
 
     const title = e.target.querySelector('#itemTitle').value;
+    const creator = e.target.querySelector('#itemCreator').value;
+    const mediaType = e.target.querySelector('#itemMediaType').value;
     const rating = e.target.querySelector('#itemRating').value;
     const desc = e.target.querySelector('#itemDesc').value;
     const isPublic = e.target.querySelector('#itemPublic').checked;
 
-    if(!title || !rating || !desc) {
-        helper.handleError('All fields are required');
+    const form = e.target;
+
+    if(!title ) {
+        helper.handleError('A title required!');
+        return false;
+    }else if(!creator){
+        helper.handleError('Creator name required!');
+        return false;
+    }else if(!rating){
+        helper.handleError('A rating is required!');
         return false;
     }
-
-    helper.sendPost(e.target.action, {title, rating, desc, isPublic}, onItemAdded);;
+    
+    helper.sendPost(e.target.action, {title, creator, mediaType, rating, desc, isPublic}, onItemAdded);
+    form.reset();
+    
     return false;
 }
 
@@ -37,9 +49,25 @@ const ItemForm = (props) => {
         >
             <label htmlFor="title">Title: </label>
             <input id="itemTitle" type="text" name="title" placeholder="Item title" />
+
+            <label htmlFor="creator">Creator: </label>
+            <input id="itemCreator" type="text" name="creator" placeholder="Creator"/>
             
+            <label htmlFor="itemMediaType">Type: </label>
+            <select id="itemMediaType" name="mediaType">
+                <option value="Movie">Movie</option>
+                <option value="Show">Show</option>
+                <option value="Book">Book</option>
+                <option value="Comic">Comic</option>
+                <option value="Video">Video</option>
+                <option value="Game">Game</option>
+                <option value="Podcast">Podcast</option>
+                <option value="Music">Music</option>
+                <option value="Other">Other</option>
+            </select>
+
             <label htmlFor="rating">Rating: </label>
-            <input id="itemRating" type="number" min="0" name="rating" />
+            <input id="itemRating" type="number" min="0.5" max="5" step="0.5" name="rating" />
             
             <label htmlFor="desc">Description: </label>
             <input id="itemDesc" type="text" name="desc" placeholder="Item Description" />
@@ -75,6 +103,7 @@ const ItemList = (props) => {
     const itemNodes = items.map(item => {
                 
         let visibilityText = 'Private';
+        
         if(item.isPublic) {
             visibilityText = 'Public';
         }
@@ -83,9 +112,10 @@ const ItemList = (props) => {
             <div key={item.id} className="item">
                 <img src="/assets/img/media.png" alt="item face" className="itemFace" />
                 <h3 className="itemTitle">Title: {item.title}</h3>
+                <h3 className="itemCreator">Creator: {item.creator}</h3>
+                <h3 className="itemMediaType">Type: {item.mediaType}</h3>
                 <h3 className="itemRating">Rating: {item.rating}</h3>
                 <h3 className="itemDesc">Description: {item.desc}</h3>
-                <h3 className="itemOwner">By User: {item.owner?.username}</h3>
                 <h3 className="itemDate">Added: {item.createdDate.slice(0, 10)}</h3>
                 <h3 className="itemVisibility">Visibility: {visibilityText}</h3>
                 <button className="itemDelete" 
@@ -138,6 +168,8 @@ const PublicFeed = (props) => {
             <div key={item.id} className="item">
                 <img src="/assets/img/media.png" alt="item face" className="itemFace" />
                 <h3 className="itemTitle">Title: {item.title}</h3>
+                <h3 className="itemCreator">Creator: {item.creator}</h3>
+                <h3 className="itemMediaType">Type: {item.mediaType}</h3>
                 <h3 className="itemRating">Rating: {item.rating}</h3>
                 <h3 className="itemDesc">Description: {item.desc}</h3>
                 <h3 className="itemOwner">Rated by: {item.owner?.username}</h3>

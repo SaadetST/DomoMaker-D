@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const _ = require('underscore');
 
 const setTitle = (title) => _.escape(title).trim();
+const setCreator = (creator) => _.escape(creator).trim();
 const setDesc = (desc) => _.escape(desc).trim();
 
 
@@ -14,12 +15,24 @@ const ItemSchema = new mongoose.Schema({
   },
   rating: {
     type: Number,
-    min: 0,
+    min: 0.5,
+    max: 5,
     required: true,
+  },
+  creator: {
+    type: String,
+    required: true,
+    trim: true,
+    set: setCreator,
+  },
+    mediaType: {
+    type: String,
+    required: true,
+    enum: ['Movie', 'Show', 'Book', 'Comic', 'Video', 'Game', 'Podcast', 'Music', 'Other'],
   },
   desc: {
     type: String,
-    required: true,
+    required: false,
     trim: true,
     set: setDesc,
   },
@@ -40,6 +53,7 @@ const ItemSchema = new mongoose.Schema({
 
 ItemSchema.statics.toAPI = (doc) => ({
   title: doc.title,
+  creator: doc.creator,
   rating: doc.rating,
   desc: doc.desc,
   owner: doc.owner,
