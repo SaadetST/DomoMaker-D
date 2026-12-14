@@ -41,10 +41,7 @@ const makeItem = async (req, res) => {
       return res.status(403).json({ error: 'Private items are a premium feature!' });
     }
     
-      console.log("STOP POINT");
-
     if(!account.premium && req.body.desc.length > 100){
-      console.log("CHECKED DESC");
       return res.status(403).json({ error: 'Descriptions over 100 characters are a premium feature!' });
     }
     

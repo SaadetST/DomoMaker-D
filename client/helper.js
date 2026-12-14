@@ -4,8 +4,17 @@
 */
 const handleError = (message) => {
   document.getElementById('errorMessage').textContent = message;
-  document.getElementById('errorBox').classList.remove('hidden');
+  
+  const errorBox = document.getElementById('errorBox');
+  errorBox.classList.remove('hidden');
+
+  // restart the fade out anim so it plays again for new error
+  errorBox.style.animation = 'none';
+  void errorBox.offsetWidth;
+  errorBox.style.animation = '';
+
 };
+
 
 /* Sends post requests to the server using fetch. Will look for various
    entries in the response JSON object, and will handle them appropriately.

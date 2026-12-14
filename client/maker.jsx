@@ -48,35 +48,47 @@ const ItemForm = (props) => {
             method="POST"
             className="itemForm"
         >
-            <label htmlFor="title">Title: </label>
-            <input id="itemTitle" type="text" name="title" placeholder="Item title" maxLength="100"/>
+                        <div className="formField">
+                <label htmlFor="itemTitle">Title: </label>
+                <input id="itemTitle" type="text" name="title" placeholder="Item title" />
+            </div>
 
-            <label htmlFor="creator">Creator: </label>
-            <input id="itemCreator" type="text" name="creator" placeholder="Creator" maxLength="100"/>
-            
-            <label htmlFor="itemMediaType">Type: </label>
-            <select id="itemMediaType" name="mediaType">
-                <option value="Movie">Movie</option>
-                <option value="Show">Show</option>
-                <option value="Book">Book</option>
-                <option value="Comic">Comic</option>
-                <option value="Video">Video</option>
-                <option value="Game">Game</option>
-                <option value="Podcast">Podcast</option>
-                <option value="Music">Music</option>
-                <option value="Other">Other</option>
-            </select>
+            <div className="formField">
+                <label htmlFor="itemCreator">Creator: </label>
+                <input id="itemCreator" type="text" name="creator" placeholder="Creator"/>
+            </div>
 
-            <label htmlFor="rating">Rating: </label>
-            <input id="itemRating" type="number" min="0.5" max="5" step="0.5" name="rating" />
-            
-            <label htmlFor="desc">Description: </label>
-            <input id="itemDesc" type="text" name="desc" placeholder="Item Description" />
+            <div className="formField">
+                <label htmlFor="itemMediaType">Type: </label>
+                <select id="itemMediaType" name="mediaType">
+                    <option value="Movie">Movie</option>
+                    <option value="Show">Show</option>
+                    <option value="Book">Book</option>
+                    <option value="Comic">Comic</option>
+                    <option value="Video">Video</option>
+                    <option value="Game">Game</option>
+                    <option value="Podcast">Podcast</option>
+                    <option value="Music">Music</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
 
-            <label htmlFor="itemPublic">Public: </label>
-            <input id="itemPublic" type="checkbox" name="isPublic" defaultChecked />
-            
-            <input className="makeItemSubmit" type="submit" value="Make Item" />
+            <div className="formField">
+                <label htmlFor="itemRating">Rating: </label>
+                <input id="itemRating" type="number" min="0.5" max="5" step="0.5" name="rating" />
+            </div>
+
+            <div className="formField">
+                <label htmlFor="itemDesc">Description: </label>
+                <input id="itemDesc" type="text" name="desc" placeholder="Item Description" />
+            </div>
+
+            <div className="formField">
+                <label htmlFor="itemPublic">Public: </label>
+                <input id="itemPublic" type="checkbox" name="isPublic" defaultChecked />
+            </div>
+
+            <input className="makeItemSubmit" type="submit" value="Add Media" />
         </form>
     );
 };
@@ -120,7 +132,7 @@ const ItemList = (props) => {
                 <p className="itemDate" id="date">{item.createdDate.slice(0, 10)}</p>
                 <button className="itemDelete" 
                     onClick ={() => handleDelete(item._id, props.triggerReload)}
-                    >DELETE</button>
+                    >Delete</button>
                 
             </div>
         );
@@ -218,10 +230,12 @@ const ChangePassword = () => {
                 <label htmlFor="newPass">New Password: </label>
                 <input id="newPass" type="password" name="pass" />
             </div>
+            
             <div className="newPassRetype">
                 <label htmlFor="newPass2">Retype: </label>
                 <input id="newPass2" type="password" name="pass2" />
             </div>
+            
             <input className="makeItemSubmit" type="submit" value="Submit" />
         </form>
     );
@@ -284,11 +298,11 @@ const App = () => {
     
     const [view, setView] = useState('library');
 
-        const loadPremium = async () => {
+    const loadPremium = async () => {
         try{
             const response = await fetch('/getAccount');
             const data = await response.json();
-            setPremium(!!data.premium);
+            setPremium(data.premium);
         }catch(err){
             console.log(err);
         }
@@ -298,10 +312,20 @@ const App = () => {
         loadPremium();
     }, []);
 
+    // premium change titlewith a plus
     useEffect(() => {
-        const title = premium ? 'Media Life +' : 'Media Life';
+        let title = 'Media Life';
+        if(premium){
+            title += ' +';
+        }        
+        
         document.getElementById('navTitle').textContent = title;
     }, [premium]);
+
+    // hide error when changed view
+    useEffect(() => {
+        helper.hideError();
+    }, [view]);
 
     return (
         <div>

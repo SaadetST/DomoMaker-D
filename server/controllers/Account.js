@@ -1,6 +1,6 @@
 const models = require('../models');
 
-const { Account } = models;
+const { Account, Item } = models;
 
 const loginPage = (req, res) => {
     res.render('login');
@@ -75,7 +75,7 @@ const changePassword = async (req, res) => {
         doc.password = await Account.generateHash(pass);
         await doc.save();
 
-        return res.json("Password changed!");
+        return res.json({ message: 'Password changed!' });
     } catch (err) {
         console.log(err);
         return res.status(500).json({ error: 'An error occured!' });
@@ -98,6 +98,10 @@ const togglePremium = async (req, res) => {
     const doc = await Account.findById(req.session.account._id);
     doc.premium = !doc.premium;
     await doc.save();
+
+    if(!doc.premium){
+      await Item.updateMany({owner: doc._id}, {$set: {isPublic: true}});
+    }
 
     return res.json({premium: doc.premium});
   } catch (err){

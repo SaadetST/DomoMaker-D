@@ -59,7 +59,6 @@ nav {
     color: white;
     font-size: 1.1em;
     text-decoration: none;
-    cursor: pointer;
 }
 
 #navButtons .viewButton:first-child {
@@ -101,13 +100,14 @@ nav:nth-child(1) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 16px;
+    justify-content: center;
+    gap: 10px 25px;
 
-    height: 35px;
-    width: fit-content;
+    width: 100%;
     margin-top:0px;
-    padding-top:10px;
+    padding:15px;
     background-color: #a289ff;
+    font-size: 14px;
 }
 
 .itemForm label {
@@ -117,11 +117,15 @@ nav:nth-child(1) {
     color: white;
 }
 
+.formField {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .itemForm input[type=text]{
-    float:left;
     width: 180px;
     margin: 0;
-    position: static;
 }
 
 .itemList {
@@ -133,9 +137,12 @@ nav:nth-child(1) {
 .makeItemSubmit {
     transition: background-color 0.4s ease;
     display: inline;
+    margin: 0;
     width: 90px;
     background-color: #4a3699;
+    border: 1px solid #8f78f2;
     border-radius: 2px;
+    padding: 3px 12px;
     color: white;
     text-decoration: none;
 }
@@ -170,9 +177,10 @@ nav:nth-child(1) {
 }
 
 .formSubmit, .itemDelete{
+    /*
     transition: background-color 0.4s ease;
     display: block;
-    /*text-align: center;*/
+    text-align: center;
     margin: 0 auto;
     margin-top: 14px;
     font-size: 1em;
@@ -180,6 +188,21 @@ nav:nth-child(1) {
     background-color: #4a3699;
     border-radius: 2px;
     border-color: #8f78f2;
+    padding: 3px 0px;
+    color: white;
+    text-decoration: none;
+    */
+
+    transition: background-color 0.4s ease;
+    display: block;
+    text-align: center;
+    margin: 0 auto;
+    margin-top: 14px;
+    font-size: 1em;
+    width: 100px;
+    background-color: #4a3699;
+    border: 1px solid #8f78f2;
+    border-radius: 2px;
     padding: 3px 0px;
     color: white;
     text-decoration: none;
@@ -212,23 +235,46 @@ nav:nth-child(1) {
 
 #errorBox {
     position: fixed;
-    top: 330px;
+    top: auto;
+    bottom: 30px;
     left: 50%;
-    transform: translateX(-57%);
-    overflow: hidden;
+    transform: translateX(-50%);
+    z-index: 2000;
+    padding: 4px 24px;
+    background-color: #c0abff;
+    border-color: red;
+    border-radius: 6px;
+    text-align: center;
+
+    animation: errorFadeOut 2s ease-out forwards;
 }
 
 #errorMessage {
-    font-size: 1.2em;
+    font-size: 1.1em;
     font-weight: bold;
-    color: red;
-    font-style: bold;
+    color: #c00018;
+}
+
+#errorBox h3{
+    margin: 8px 0;
+}
+
+@keyframes errorFadeOut {
+    0% {
+        opacity: 1;
+    }
+    60% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
 }
 
 .pageTitle {
     text-align: center;
     font-size: 2em;
-    margin: 50px 0 50px 0;
+    margin: 50px 0 50px 0px ;
 }
 
 #items {
@@ -366,7 +412,6 @@ h3.emptyItem {
     padding: 6px 0;
     width: 100px;
     border: none;
-    cursor: pointer;
 }
 
 .accountPanel .viewButton {
@@ -382,9 +427,20 @@ h3.emptyItem {
     padding: 3px 12px;
     color: white;
     text-decoration: none;
-    cursor: pointer;
 }
 
 .accountPanel .viewButton:hover {
     background-color: #2d2169;
+}
+
+.viewButton,
+#navButtons, 
+.viewButton,
+.makeItemSubmit,
+.formSubmit,
+.itemDelete, 
+#itemMediaType,
+.makeItemSubmit,
+#itemPublic{
+    cursor: pointer;
 }
