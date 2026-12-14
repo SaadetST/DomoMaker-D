@@ -24,8 +24,6 @@ mongoose.connect(dbURI).catch((err) => {
     }
 });
 
-//
-
 const redisClient = redis.createClient({
     url: process.env.REDISCLOUD_URL,
 });

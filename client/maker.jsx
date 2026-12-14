@@ -4,10 +4,12 @@ const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
 const { createPortal } = require('react-dom');
 
+// Validates the new item form and sends it to server
 const handleItem = (e, onItemAdded) => {
     e.preventDefault();
     helper.hideError();
 
+    // Read the values from the form fields
     const title = e.target.querySelector('#itemTitle').value;
     const creator = e.target.querySelector('#itemCreator').value;
     const mediaType = e.target.querySelector('#itemMediaType').value;
@@ -18,27 +20,34 @@ const handleItem = (e, onItemAdded) => {
     const form = e.target;
 
     if(!title ) {
-        helper.handleError('A title required!');
+        helper.handleError('A title is required!');
         return false;
     }else if(!creator){
-        helper.handleError('Creator name required!');
+        helper.handleError('Creator name is required!');
         return false;
     }else if(!rating){
         helper.handleError('A rating is required!');
         return false;
     }
     
-    helper.sendPost(e.target.action, {title, creator, mediaType, rating, desc, isPublic}, onItemAdded);
-    form.reset();
+    // Clears form only when user successfully inputs
+    helper.sendPost(e.target.action, {title, creator, mediaType, rating, desc, isPublic}, (result) => {
+        if(!result.error){
+            form.reset();
+        }
+        onItemAdded(result);
+    });
     
     return false;
 }
 
+// Sends a request to delete the item with the given id
 const handleDelete = (id, onItemDeleted) => {
     helper.sendPost('/deleteItem', { id }, onItemDeleted);
     helper.hideError();
 }
 
+// The form for adding a new item to the library
 const ItemForm = (props) => {
     return(
         <form id="itemForm"
@@ -48,7 +57,7 @@ const ItemForm = (props) => {
             method="POST"
             className="itemForm"
         >
-                        <div className="formField">
+            <div className="formField">
                 <label htmlFor="itemTitle">Title: </label>
                 <input id="itemTitle" type="text" name="title" placeholder="Item title" />
             </div>
@@ -93,6 +102,7 @@ const ItemForm = (props) => {
     );
 };
 
+// Loads the logged in user's items from the server and shows them as cards
 const ItemList = (props) => {
     const [items, setItems] = useState(props.items);
 
@@ -114,22 +124,22 @@ const ItemList = (props) => {
     }
 
     const itemNodes = items.map(item => {
-                
-        let visibilityText = 'Private';
         
+        // Show the word instead of true or false
+        let visibilityText = 'Private';
         if(item.isPublic) {
             visibilityText = 'Public';
         }
 
         return (
-            <div key={item.id} className="item">
+            <div key={item._id} className="item">
                 <h1 className="itemTitle">{item.title}</h1>
                 <h3 className="itemCreator">{item.creator}</h3>
                 <p className="itemMediaType">Type: {item.mediaType}</p>
                 <p className="itemRating">Rating: {item.rating}/5</p>
                 <p className="itemDesc">Notes: {item.desc}</p>
                 <p className="itemVisibility">Visibility: {visibilityText}</p>
-                <p className="itemDate" id="date">{item.createdDate.slice(0, 10)}</p>
+                <p className="itemDate">{item.createdDate.slice(0, 10)}</p>
                 <button className="itemDelete" 
                     onClick ={() => handleDelete(item._id, props.triggerReload)}
                     >Delete</button>
@@ -145,6 +155,7 @@ const ItemList = (props) => {
     );
 };
 
+// The Library, Public Feed, Account and Log Out buttons in the banner
 const NavBar = (props) => {
     return (
         <div className="viewNav">
@@ -156,6 +167,7 @@ const NavBar = (props) => {
     );
 };
 
+// Loads every public item from every user and shows them as cards
 const PublicFeed = (props) => {
     const [items, setItems] = useState([]);
 
@@ -178,7 +190,7 @@ const PublicFeed = (props) => {
 
     const itemNodes = items.map(item => {
         return (
-            <div key={item.id} className="item">
+            <div key={item._id} className="item">
                 <h1 className="itemTitle">{item.title}</h1>
                 <h3 className="itemCreator">{item.creator}</h3>
                 <p className="itemMediaType">Type: {item.mediaType}</p>
@@ -202,6 +214,7 @@ const PublicFeed = (props) => {
     );
 }
 
+// Form that changes the password of the logged in user
 const ChangePassword = () => {
     const handleChange = (e) => {
         e.preventDefault();
@@ -241,6 +254,7 @@ const ChangePassword = () => {
     );
 };
 
+// Shows the username and plan, and lets the user switch plans or change their password
 const Account = (props) => {
     const [account, setAccount] = useState({username: '', premium: false});
     const [showPassword, setShowPassword] = useState(false);
@@ -292,12 +306,15 @@ const Account = (props) => {
     );
 }
 
+// Main component. Holds the current view and the premium status.
 const App = () => {
     const [reloadItems, setReloadItems] = useState(false);
     const [premium, setPremium] = useState(false);
     
+    // Which page is showing: library, feed, or account
     const [view, setView] = useState('library');
 
+    // Asks the server if the user has premium
     const loadPremium = async () => {
         try{
             const response = await fetch('/getAccount');
@@ -312,7 +329,7 @@ const App = () => {
         loadPremium();
     }, []);
 
-    // premium change titlewith a plus
+    // premium change title with a plus
     useEffect(() => {
         let title = 'Media Life';
         if(premium){
@@ -345,7 +362,7 @@ const App = () => {
             }
             {view === 'feed' &&
             <div>
-                <h1 className="PageTitle">My Feed</h1>
+                <h1 className="pageTitle">My Feed</h1>
                 <div id="items">
                     <PublicFeed />
                 </div>
