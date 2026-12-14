@@ -2,6 +2,7 @@ const helper = require('./helper.js');
 const React = require('react');
 const { useState, useEffect } = React;
 const { createRoot } = require('react-dom/client');
+const { createPortal } = require('react-dom');
 
 const handleItem = (e, onItemAdded) => {
     e.preventDefault();
@@ -48,10 +49,10 @@ const ItemForm = (props) => {
             className="itemForm"
         >
             <label htmlFor="title">Title: </label>
-            <input id="itemTitle" type="text" name="title" placeholder="Item title" />
+            <input id="itemTitle" type="text" name="title" placeholder="Item title" maxLength="100"/>
 
             <label htmlFor="creator">Creator: </label>
-            <input id="itemCreator" type="text" name="creator" placeholder="Creator"/>
+            <input id="itemCreator" type="text" name="creator" placeholder="Creator" maxLength="100"/>
             
             <label htmlFor="itemMediaType">Type: </label>
             <select id="itemMediaType" name="mediaType">
@@ -110,14 +111,13 @@ const ItemList = (props) => {
 
         return (
             <div key={item.id} className="item">
-                <img src="/assets/img/media.png" alt="item face" className="itemFace" />
-                <h3 className="itemTitle">Title: {item.title}</h3>
-                <h3 className="itemCreator">Creator: {item.creator}</h3>
-                <h3 className="itemMediaType">Type: {item.mediaType}</h3>
-                <h3 className="itemRating">Rating: {item.rating}</h3>
-                <h3 className="itemDesc">Description: {item.desc}</h3>
-                <h3 className="itemDate">Added: {item.createdDate.slice(0, 10)}</h3>
-                <h3 className="itemVisibility">Visibility: {visibilityText}</h3>
+                <h1 className="itemTitle">{item.title}</h1>
+                <h3 className="itemCreator">{item.creator}</h3>
+                <p className="itemMediaType">Type: {item.mediaType}</p>
+                <p className="itemRating">Rating: {item.rating}/5</p>
+                <p className="itemDesc">Notes: {item.desc}</p>
+                <p className="itemVisibility">Visibility: {visibilityText}</p>
+                <p className="itemDate" id="date">{item.createdDate.slice(0, 10)}</p>
                 <button className="itemDelete" 
                     onClick ={() => handleDelete(item._id, props.triggerReload)}
                     >DELETE</button>
@@ -139,6 +139,7 @@ const NavBar = (props) => {
             <button className="viewButton" onClick={() => props.setView('library')}>Library</button>
             <button className="viewButton" onClick={() => props.setView('feed')}>Public Feed</button>
             <button className="viewButton" onClick={() => props.setView('account')}>Account</button>
+            <a className="viewButton" href="/logout">Log Out</a>
         </div>
     );
 };
@@ -166,13 +167,18 @@ const PublicFeed = (props) => {
     const itemNodes = items.map(item => {
         return (
             <div key={item.id} className="item">
-                <img src="/assets/img/media.png" alt="item face" className="itemFace" />
-                <h3 className="itemTitle">Title: {item.title}</h3>
-                <h3 className="itemCreator">Creator: {item.creator}</h3>
-                <h3 className="itemMediaType">Type: {item.mediaType}</h3>
-                <h3 className="itemRating">Rating: {item.rating}</h3>
-                <h3 className="itemDesc">Description: {item.desc}</h3>
-                <h3 className="itemOwner">Rated by: {item.owner?.username}</h3>
+                <h1 className="itemTitle">{item.title}</h1>
+                <h3 className="itemCreator">{item.creator}</h3>
+                <p className="itemMediaType">Type: {item.mediaType}</p>
+                <p className="itemRating">Rating: {item.rating}/5</p>
+                <p className="itemDesc">Notes: {item.desc}</p>
+                <div className="itemMeta">
+                    <p className="itemOwner">                    
+                        <img className="userIcon" src="/assets/img/user.png" alt="" />
+                        {item.owner?.username}
+                    </p>
+                    <p className="itemDate">{item.createdDate.slice(0, 10)}</p>
+                </div>
             </div>
         );
     });
@@ -208,10 +214,14 @@ const ChangePassword = () => {
 
     return (
         <form id="passwordForm" onSubmit={handleChange} className="passwordForm">
-            <label htmlFor="newPass">New Password: </label>
-            <input id="newPass" type="password" name="pass" />
-            <label htmlFor="newPass2">Retype: </label>
-            <input id="newPass2" type="password" name="pass2" />
+            <div className="newPass">
+                <label htmlFor="newPass">New Password: </label>
+                <input id="newPass" type="password" name="pass" />
+            </div>
+            <div className="newPassRetype">
+                <label htmlFor="newPass2">Retype: </label>
+                <input id="newPass2" type="password" name="pass2" />
+            </div>
             <input className="makeItemSubmit" type="submit" value="Submit" />
         </form>
     );
@@ -232,7 +242,11 @@ const Account = (props) => {
 
     const handleToggle = () => {
         helper.sendPost('/togglePremium', {}, (result) => {
+            if(result.error){
+                return;
+            }
             setAccount({...account, premium: result.premium});
+            props.onPremiumChange();
         });
     };
 
@@ -250,28 +264,54 @@ const Account = (props) => {
 
     return (
         <div className="accountPanel">
-            <h3>Username: {account.username}</h3>
-            <h3>Plan: {planText}</h3>
-            <button className="viewButton" onClick={handleToggle}>{buttonText}</button>
-            <h3>Change Password:</h3>
-            <button className="viewButton" onClick={() => setShowPassword(!showPassword)}>{passwordButtonText}</button>
-            {showPassword && <ChangePassword />}
+            <h3 className="accUsername">Username: {account.username}</h3>
+            <div className="accPlan">
+                <h3>Plan: {planText}</h3>
+                <button className="viewButton" onClick={handleToggle}>{buttonText}</button>
+            </div>
+            <div className="accPasword">
+                <h3>Change Password:</h3>
+                <button className="viewButton" onClick={() => setShowPassword(!showPassword)}>{passwordButtonText}</button>
+                {showPassword && <ChangePassword />}
+            </div>
         </div>
     );
 }
 
 const App = () => {
     const [reloadItems, setReloadItems] = useState(false);
+    const [premium, setPremium] = useState(false);
+    
     const [view, setView] = useState('library');
+
+        const loadPremium = async () => {
+        try{
+            const response = await fetch('/getAccount');
+            const data = await response.json();
+            setPremium(!!data.premium);
+        }catch(err){
+            console.log(err);
+        }
+    };
+
+    useEffect(() => {
+        loadPremium();
+    }, []);
+
+    useEffect(() => {
+        const title = premium ? 'Media Life +' : 'Media Life';
+        document.getElementById('navTitle').textContent = title;
+    }, [premium]);
 
     return (
         <div>
-            <NavBar setView={setView} />
+            {createPortal(<NavBar setView={setView} />, document.getElementById('navButtons'))}
             {view === 'library' &&
                 <div>
                     <div id="makeItem">
                         <ItemForm triggerReload={() => setReloadItems(!reloadItems)} />
                     </div>
+                    <h1 className="pageTitle">My Library</h1>
                     <div id="items">
                         <ItemList 
                         items={[]} reloadItems={reloadItems} 
@@ -280,12 +320,18 @@ const App = () => {
                 </div>
             }
             {view === 'feed' &&
+            <div>
+                <h1 className="PageTitle">My Feed</h1>
                 <div id="items">
                     <PublicFeed />
                 </div>
+            </div>
             }
             {view === 'account' &&
-                <Account />
+                <div>
+                    <h1 className="pageTitle">Account Info</h1>
+                    <Account onPremiumChange={loadPremium} />
+                </div>
             }
 
         </div>
